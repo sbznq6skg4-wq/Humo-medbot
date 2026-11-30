@@ -42,7 +42,7 @@ input,select,textarea{width:100%;border:2px solid var(--line);background:var(--c
 label{display:block;margin-top:12px;font-weight:700;font-size:14px;color:var(--mute)}
 #nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0));display:flex;gap:2px;padding:6px;border-radius:26px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);box-shadow:0 12px 34px rgba(0,0,0,.2);z-index:6;max-width:calc(100% - 20px)}
 #nav button{border:0;background:none;color:var(--mute);border-radius:20px;padding:7px 12px;font:700 11px Onest,sans-serif;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}#nav button span{font-size:19px}#nav button.on{background:var(--g);color:#fff}
-.md{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:flex-end;justify-content:center}.md>div{width:100%;max-width:680px;background:var(--card);border-radius:28px 28px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0));max-height:90vh;overflow:auto;animation:in .25s}
+.md[hidden]{display:none!important}.md{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:flex-end;justify-content:center}.md>div{width:100%;max-width:680px;background:var(--card);border-radius:28px 28px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0));max-height:90vh;overflow:auto;animation:in .25s}
 #ts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0));background:#11251af0;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;z-index:30;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}#ts.on{opacity:1}
 .tabs{display:flex;gap:6px;overflow:auto;padding:4px 0}.tabs button{border:0;border-radius:12px;padding:8px 12px;background:var(--soft);color:var(--ink);font:700 13px Onest,sans-serif;white-space:nowrap;cursor:pointer}.tabs button.on{background:var(--g);color:#fff}
 .rw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px;padding:2px 16px 10px;-webkit-overflow-scrolling:touch}.rw::-webkit-scrollbar{display:none}.it{flex:0 0 auto;scroll-snap-align:start}.it img,.it video{height:300px;width:auto;max-width:82vw;border-radius:20px;display:block;background:#000;object-fit:cover}.it p{margin:6px 4px 0;max-width:82vw}
@@ -83,7 +83,7 @@ const med=s=>S.stat.filter(m=>m.section===s).concat(S.media.filter(m=>m.section=
 const mi=m=>{const u=mu(m.url||m.file),ti=m.t?(m.t[L]||m.t.uz):m.title;return m.kind==="audio"?`<audio controls preload="none" src="${esc(u)}"></audio><p class=k>${esc(ti||"")}</p>`:m.kind==="video"?`<video controls playsinline preload="none" ${m.poster?`poster="${esc(mu(m.poster))}"`:""} src="${esc(u)}"></video>${ti?`<p class=k>${esc(ti)}</p>`:""}`:`<img src="${esc(u)}" alt="${esc(ti)}" loading=lazy>`};
 const vc=k=>med(k).map(m=>`<div class=card>${mi(m)}</div>`).join("");
 function modal(title,inner,ok){const m=$("#md");m.hidden=false;m.className="md";m.innerHTML=`<div><h2 style="margin-top:0">${title}</h2>${inner}<div class=row><button class="b p" id=mo>OK</button><button class=b id=mc>${t("no")}</button></div></div>`;
-const close=()=>{m.hidden=true;m.innerHTML=""};$("#mc").onclick=close;m.onclick=e=>{if(e.target===m)close()};$("#mo").onclick=async()=>{const v=$("#i1")?$("#i1").value.trim():"";const b=$("#mo");if(b.disabled)return;b.disabled=true;try{const r=await ok(v,$("#i2")?$("#i2").value:"",$("#i3")?$("#i3").value:"");if(r!==false)close()}finally{b.disabled=false}}}
+const close=()=>{m.hidden=true;m.innerHTML=""};$("#mc").onclick=close;m.onclick=e=>{if(e.target===m)close()};$("#mo").onclick=async()=>{const v=$("#i1")?$("#i1").value.trim():"";const b=$("#mo");if(b.disabled)return;b.disabled=true;try{const r=await ok(v,$("#i2")?$("#i2").value:"",$("#i3")?$("#i3").value:"");if(r!==false)close()}catch(e){toast(typeof errorText==="function"?errorText(e):String(e.message||e))}finally{b.disabled=false}}}
 const fmtDT=v=>v.replace(/(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/,"$3.$2.$1 $4");
 /* ---------------- ko'rinishlar ---------------- */
 const V={
@@ -155,6 +155,6 @@ async function loadStatic(){try{S.stat=await(await fetch("media.json?v=4")).json
 async function loadMedia(){try{S.media=await api("/api/media")}catch(e){}}
 
 </script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
