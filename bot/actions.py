@@ -31,7 +31,8 @@ async def tell_patient(bot: Bot, a: dict, key: str, markup=None, **kw) -> bool:
     args = {"id": a["id"], "time": html.escape(a["wanted_time"] or "—"), "doctor": html.escape(doctor),
             "map": config.MAP_URL, "reason": ""}
     args.update(kw)
-    return await sv.safe_send(bot, a["tg_id"], tr(lang, key, **args), markup)
+    await db.support_add(a["tg_id"], "staff", html.unescape(tr(lang, key, **args)))
+    return True
 
 
 # ------------------------------------------------------------------ arizani boshqarish
@@ -97,7 +98,7 @@ async def reply_patient(bot: Bot, aid: int, text: str) -> tuple[bool, str]:
         return False, "Ariza topilmadi"
     lang = await lang_of(a["tg_id"])
     await db.support_add(a["tg_id"], "staff", text.strip()[:1500])
-    ok = await sv.safe_send(bot, a["tg_id"], "Ilovada yangi xabar bor.", kb([web_btn("Web ilova", webapp_url(lang))]))
+    ok = True
     return ok, "✅ Xabar bemorga yuborildi." if ok else "⚠️ Xabar yuborilmadi (bemor botni bloklagan bo'lishi mumkin)."
 
 
