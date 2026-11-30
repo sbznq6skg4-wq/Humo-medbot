@@ -1,6 +1,6 @@
-aiogram==3.17.0
-python-dotenv==1.0.1
+aiogram==3.34.0
+python-dotenv==1.2.4
 google-generativeai==0.8.3
-requests>=2.32,<3
-aiosqlite
-aiohttp>=3.9,<4
+requests==2.34.2
+aiosqlite==0.22.1
+aiohttp==3.14.5
