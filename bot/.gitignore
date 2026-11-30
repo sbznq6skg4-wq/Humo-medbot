@@ -1,4 +1,7 @@
 .env
-data/
 __pycache__/
-venv/
+*.pyc
+data/
+*.db
+*.sqlite
+*.sqlite3

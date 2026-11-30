@@ -18,6 +18,7 @@ bot/data/
 bot/tts/
 
 venv/
+node_modules/
 __pycache__/
 *.pyc
 

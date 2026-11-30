@@ -1,0 +1,6 @@
+V3 local checks
+Python unittest: 8 tests passed (including language roundtrip, admin/owner role and theme validation/publication).
+Python compileall: passed.
+Node --check: app.js and i18n.js passed.
+8 locales x 70 base interface keys: all present.
+No real Telegram WebView or live external integrations tested. Not a full localization audit.
