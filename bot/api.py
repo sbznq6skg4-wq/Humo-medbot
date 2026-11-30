@@ -454,7 +454,7 @@ async def support_thread(r): return web.json_response(await db.support_list(int(
 async def support_reply(r):
     d=await body(r); target=int(d['id']); text=str(d['text']).strip()
     if not await db.get_user(target) or not 1<=len(text)<=3000: return err('bad_input')
-    await db.support_add(target,'staff',text); await sv.safe_send(bot_of(r),target,'WebApp Support bo‘limida yangi javob bor.'); return web.json_response({'ok':True})
+    await db.support_add(target,'staff',text); return web.json_response({'ok':True})
 @guard()
 async def content_list(r):
     lang=(await db.get_user(uid(r)))['lang']
