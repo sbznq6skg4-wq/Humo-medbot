@@ -101,7 +101,7 @@ STUDIO_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 
 def _gemini_routes() -> list[tuple[str, str, str]]:
     """(yo'l nomi, URL shabloni, model) ro'yxati. Faqat Google AI Studio orqali ishlaydi."""
-    models = list(dict.fromkeys(m for m in ("gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash", config.GEMINI_MODEL) if m))
+    models = list(dict.fromkeys(m for m in (config.GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash") if m))
     routes = [("AI Studio", STUDIO_URL, m) for m in models]
     if GEMINI_WORKING:  # ilgari ishlagan yo'lni birinchi sinaymiz
         for r in routes:
@@ -140,11 +140,11 @@ def _fallback_answer(text: str) -> str:
     )
 
 
-async def ask_gemini(history: list[dict], text: str) -> str:
+async def ask_gemini(history: list[dict], text: str, language: str = "Uzbek Latin") -> str:
     """Gemini'ga savol yuboradi. history: [{"role": "user"/"model", "parts": [{"text": ...}]}]"""
     global GEMINI_WORKING
     body = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
+        "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION + "\nAnswer in the selected interface language: " + language}]},
         "contents": [*history, {"role": "user", "parts": [{"text": text}]}],
         "generationConfig": {"temperature": 0.4, "maxOutputTokens": 1500},
     }
@@ -173,7 +173,7 @@ async def ask_gemini(history: list[dict], text: str) -> str:
         errors.append(f"{name}/{model}: {status} {str(msg)[:180]}")
 
     log.warning("Gemini barcha yo'llarda xato berdi, zaxira javob qaytarilmoqda: %s", " | ".join(errors)[:500])
-    return _fallback_answer(text)
+    raise RuntimeError("Gemini unavailable; see server logs")
 
 
 _alert_times: dict[str, float] = {}
@@ -326,12 +326,12 @@ def app_kb(a: dict):
 
 
 def staff_chats() -> list[int]:
-    return [config.ORDERS_CHAT_ID, *sorted(config.ADMINS)]
+    return ([config.ORDERS_CHAT_ID] if config.STAFF_TELEGRAM_DETAILS else []) + sorted(config.ADMINS)
 
 
 async def notify_new_app(bot: Bot, app_id: int) -> None:
     a = await db.get_appointment(app_id)
-    text, markup = await app_text(a), app_kb(a)
+    text, markup = (await app_text(a) if config.STAFF_TELEGRAM_DETAILS else f"WebAppda ariza #{app_id}: {a['status']}"), None
     for chat in staff_chats():
         try:
             m = await bot.send_message(chat, text, reply_markup=markup)
@@ -346,7 +346,7 @@ async def refresh_app_messages(bot: Bot, app_id: int) -> None:
     a = await db.get_appointment(app_id)
     if not a:
         return
-    text, markup = await app_text(a), app_kb(a)
+    text, markup = (await app_text(a) if config.STAFF_TELEGRAM_DETAILS else f"WebAppda ariza #{app_id}: {a['status']}"), None
     for m in await db.app_msgs(app_id):
         try:
             await bot.edit_message_text(text, chat_id=m["chat_id"], message_id=m["message_id"], reply_markup=markup)

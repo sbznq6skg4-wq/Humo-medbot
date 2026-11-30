@@ -282,3 +282,7 @@ for _lang, _d in {
 
 for _lang, _d in {"uz": {"m_more": "⋯ Ko'proq"}, "ru": {"m_more": "⋯ Ещё"}, "en": {"m_more": "⋯ More"}}.items():
     T[_lang].update(_d)
+
+# Cyrillic variant of the existing Uzbek notification catalog.
+from localization import cyrillic
+T["uz-Cyrl"]={k:cyrillic(v) for k,v in T["uz"].items()}

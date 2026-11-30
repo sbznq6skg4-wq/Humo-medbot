@@ -29,12 +29,12 @@ MEDIA_DIR = os.getenv("MEDIA_DIR", "data/media")  # saytga yuklangan rasm/videol
 
 # ---------- Adminlar ----------
 OWNER_ID = 8196942761  # yaratuvchi: support murojaatlari, /status, /aitest, /ttstest, xato xabarlari
-ADMINS = {5597701502, 663593026, 8196942761}  # to'liq huquq: /admin, arizalar, rassilka
+ADMINS = {5597701502, 663593026, 8196942761, 8046672592}  # to'liq huquq: /admin, arizalar, rassilka
 ORDERS_CHAT_ID = -1004466442357  # arizalar tushadigan kanal
 
 # ---------- Klinika ----------
 CLINIC_PHONE = "+998979921111"
-MAP_URL = "https://maps.app.goo.gl/DhSA68hzcFURT8Hx6?g_st=ic"
+MAP_URL = "https://maps.app.goo.gl/zLqgg3aDD3p4oBSQ8?g_st=ic"
 BOT_USERNAME = "humo_med_bot"
 TZ = ZoneInfo("Asia/Tashkent")
 
@@ -92,3 +92,8 @@ MEDIA = {
 
 def fmt_price(n: int) -> str:
     return f"{n:,}".replace(",", " ")
+
+CLINIC_ADDRESS = os.getenv('CLINIC_ADDRESS', '')
+CLINIC_OPENED = os.getenv('CLINIC_OPENED', '')
+# Shaxsiy tibbiy ma’lumotlarni Telegram kanallariga jo‘natish standartda o‘chiq.
+STAFF_TELEGRAM_DETAILS = os.getenv('STAFF_TELEGRAM_DETAILS', '0') == '1'

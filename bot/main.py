@@ -16,7 +16,7 @@ import handlers_admin
 import handlers_user
 import owner
 import services
-from gate import Gate
+
 
 
 async def main() -> None:
@@ -27,8 +27,8 @@ async def main() -> None:
     await db.init()
     bot = Bot(config.BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = Dispatcher(storage=MemoryStorage())
-    dp.message.outer_middleware(Gate())
-    dp.callback_query.outer_middleware(Gate())
+
+
     dp.include_router(owner.router)  # owner: support va tashxis buyruqlari
     dp.include_router(handlers_admin.router)  # admin avval: /admin, ariza tugmalari, kutilayotgan matnlar
     dp.include_router(handlers_user.router)

@@ -31,61 +31,6 @@ async def _lang(uid: int) -> str:
     return (u or {}).get("lang") or "uz"
 
 
-# ------------------------------------------------------------ foydalanuvchi tomoni
-@router.callback_query(F.data == "support_help")
-async def support_start(c: CallbackQuery):
-    await c.answer()
-    SUPPORT_PENDING.add(c.from_user.id)
-    await c.bot.send_message(c.message.chat.id, tr(await _lang(c.from_user.id), "sp_ask"))
-
-
-def _support_pending(m: Message) -> bool:
-    return bool(m.text) and not m.text.startswith("/") and m.from_user.id in SUPPORT_PENDING
-
-
-@router.message(_support_pending)
-async def support_message(m: Message, bot: Bot):
-    SUPPORT_PENDING.discard(m.from_user.id)
-    lang = await _lang(m.from_user.id)
-    ok = await actions.send_support(bot, m.from_user.id, m.from_user.full_name, m.from_user.username, m.text)
-    await m.answer(tr(lang, "sp_sent" if ok else "sp_err"))
-
-
-# ------------------------------------------------------------ owner tomoni
-@router.callback_query(F.data.startswith("reply_sup_"))
-async def owner_reply_start(c: CallbackQuery):
-    if c.from_user.id != config.OWNER_ID:
-        await c.answer("Ruxsat yo'q", show_alert=True)
-        return
-    target = int(c.data.split("_")[2])
-    OWNER_PENDING[c.from_user.id] = target
-    await c.answer()
-    await c.bot.send_message(c.from_user.id, f"✍️ Mijozga (ID: <code>{target}</code>) yuboriladigan javobni yozing.\nBekor qilish: /cancel")
-
-
-def _owner_pending(m: Message) -> bool:
-    return bool(m.text) and not m.text.startswith("/") and m.from_user.id in OWNER_PENDING
-
-
-@router.message(_owner_pending)
-async def owner_reply_send(m: Message, bot: Bot):
-    target = OWNER_PENDING.pop(m.from_user.id)
-    lang = await _lang(target)
-    ok = await sv.safe_send(bot, target, tr(lang, "sp_from", text=html.escape(m.text.strip())),
-                            kb([cb(tr(lang, "sp_reply"), "support_help")]))
-    await m.answer("✅ Javob mijozga yetkazildi!" if ok else "❌ Mijozga xabar ketmadi (botni bloklagan bo'lishi mumkin).")
-
-
-@router.message(Command("cancel"), F.from_user.id == config.OWNER_ID)
-async def owner_cancel(m: Message):
-    OWNER_PENDING.pop(m.from_user.id, None)
-    SUPPORT_PENDING.discard(m.from_user.id)
-    # handlers_admin dagi /cancel ham ishlashi uchun hodisani to'xtatmaymiz
-    from handlers_admin import ADMIN_PENDING
-    ADMIN_PENDING.pop(m.from_user.id, None)
-    await m.answer("Bekor qilindi.")
-
-
 # ------------------------------------------------------------ tashxis buyruqlari (faqat owner)
 @router.message(Command("status"), F.from_user.id == config.OWNER_ID)
 async def cmd_status(m: Message):
