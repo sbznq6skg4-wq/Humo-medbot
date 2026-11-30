@@ -13,6 +13,12 @@ def insert(table, **kw): return run(f"INSERT INTO {table} ({','.join(kw)}) VALUE
 def update(table, key, value, allowed, **kw):
     if not kw.keys() <= set(allowed.split()): raise ValueError('invalid column')
     if kw: run(f"UPDATE {table} SET "+','.join(k+'=?' for k in kw)+f' WHERE {key}=?',(*kw.values(),value))
+def new_public_id():
+    for _ in range(1000):
+        candidate=str(100000+secrets.randbelow(900000))
+        if not one('SELECT tg_id FROM users WHERE public_id=?',(candidate,)): return candidate
+    raise RuntimeError('Public ID allocation unavailable')
+
 async def init():
     global C
     os.makedirs(os.path.dirname(config.DB_PATH) or '.',exist_ok=True)
@@ -49,7 +55,7 @@ async def init():
             for k,typ in cols.items():
                 if k not in have: C.execute(f'ALTER TABLE {table} ADD COLUMN {k} {typ}')
         for u in rows('SELECT tg_id FROM users WHERE public_id IS NULL'):
-            run('UPDATE users SET public_id=? WHERE tg_id=?',('HM-'+secrets.token_hex(8).upper(),u['tg_id']))
+            run('UPDATE users SET public_id=? WHERE tg_id=?',(new_public_id(),u['tg_id']))
         C.execute('CREATE UNIQUE INDEX IF NOT EXISTS ux_user_public_id ON users(public_id)')
         C.commit()
     except BaseException: C.rollback(); raise
@@ -58,7 +64,7 @@ async def close():
     if C: C.close(); C=None
 async def upsert_user(uid,username,full_name,ref=None):
     if ref==uid or not ref or not await get_user(ref): ref=None
-    run('INSERT INTO users(tg_id,username,full_name,referrer,public_id,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(tg_id) DO UPDATE SET username=excluded.username,full_name=excluded.full_name',(uid,username,full_name,ref,'HM-'+secrets.token_hex(8).upper(),now()))
+    run('INSERT INTO users(tg_id,username,full_name,referrer,public_id,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(tg_id) DO UPDATE SET username=excluded.username,full_name=excluded.full_name',(uid,username,full_name,ref,new_public_id(),now()))
 async def get_user(uid): return one('SELECT * FROM users WHERE tg_id=?',(uid,))
 async def update_user(uid,**kw): update('users','tg_id',uid,'phone lang bonus_used intro_sent blocked_bot banned profile_name gender age',**kw)
 async def ref_count(uid): return one('SELECT count(*) n FROM users WHERE referrer=? AND profile_name IS NOT NULL',(uid,))['n']
