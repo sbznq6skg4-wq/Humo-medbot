@@ -42,7 +42,12 @@ DOCTOR_KEYS = tuple(config.DOCTORS)
 # ------------------------------------------------------------ autentifikatsiya
 def verify_init_data(init_data: str) -> dict | None:
     try:
-        pairs = dict(parse_qsl(init_data, keep_blank_values=True))
+        if not config.BOT_TOKEN or not init_data or len(init_data) > 16384:
+            return None
+        fields = parse_qsl(init_data, keep_blank_values=True, strict_parsing=True, max_num_fields=32)
+        pairs = dict(fields)
+        if len(fields) != len(pairs):
+            return None
         received = pairs.pop("hash", None)
         if not received:
             return None
@@ -52,7 +57,10 @@ def verify_init_data(init_data: str) -> dict | None:
             return None
         if not -60 <= time.time() - int(pairs.get("auth_date", "0")) <= 86400:
             return None
-        return json.loads(pairs["user"])
+        user = json.loads(pairs["user"])
+        if not isinstance(user, dict) or type(user.get("id")) is not int or user["id"] <= 0:
+            return None
+        return user
     except (ValueError, KeyError, TypeError):
         return None
 
