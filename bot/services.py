@@ -173,7 +173,7 @@ async def ask_gemini(history: list[dict], text: str, language: str = "Uzbek Lati
         errors.append(f"{name}/{model}: {status} {str(msg)[:180]}")
 
     log.warning("Gemini barcha yo'llarda xato berdi, zaxira javob qaytarilmoqda: %s", " | ".join(errors)[:500])
-    raise RuntimeError("Gemini unavailable; see server logs")
+    return ("AI xizmati vaqtincha ishlamayapti. Bu avtomatik zaxira xabari, tibbiy maslahat emas. Klinikaga murojaat qiling: +998 97 992 11 11. Shoshilinch yordam: 103.")
 
 
 _alert_times: dict[str, float] = {}
